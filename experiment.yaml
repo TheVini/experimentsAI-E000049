@@ -1,0 +1,164 @@
+id: E000049
+title: Is the accuracy loss of a Poincare-ball head against a Euclidean head, found with a 4-convolution trunk in E000057,
+  specific to that trunk? A replication on CIFAR-100 with a small ResNet trunk
+slug: cifar100-resnet-hyperbolic-head
+status: concluded
+derived_from: E000057
+techniques:
+- Poincare ball hyperbolic multinomial logistic regression (Ganea et al. 2018)
+- Euclidean linear head with logit temperature
+- small ResNet trunk
+- Muon optimizer on the head matrices
+- AdamW
+- equivalence testing (TOST, Holm)
+- independent tuning draws per arm
+references:
+- title: Clipped Hyperbolic Classifiers Are Super-Hyperbolic Classifiers (arXiv:2107.11472), found in the 2026-12-28 search
+  url: https://arxiv.org/abs/2107.11472
+  reason: feature clipping makes hyperbolic classifiers on-par with Euclidean ones on standard benchmarks; our heads use a
+    tuned clipping radius in every arm
+- title: Hyperbolic Image Embeddings and Euclidean encoders (2023 audit of hyperbolic classifiers, arXiv:2309.10013), found
+    in the 2026-12-28 search
+  url: https://arxiv.org/abs/2309.10013
+  reason: a Euclidean encoder can match or improve hyperbolic classification accuracy; prior benchmarks did not perform that
+    comparison
+- title: Fully Poincare ResNet (van Spengler et al., arXiv:2303.14027), found in the 2026-12-28 search
+  url: https://arxiv.org/abs/2303.14027
+  reason: a fully hyperbolic ResNet is harder to train; our trunk is Euclidean and only the head is hyperbolic
+- title: E000057 and E000017 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000057
+  reason: 'parent: with a 4-convolution trunk the Poincare head was 0.82 pp (AdamW) and 1.18 pp (Muon) worse than the Euclidean
+    head with independent tuning draws; E000017 had found them equivalent with shared draws'
+fields:
+- image classification
+- hyperbolic geometry
+- optimization
+hypothesis:
+  h1: On CIFAR-100 with a small ResNet trunk (stem and 4 basic blocks, about 0.6M parameters; 8 seeds per arm; each arm tuned
+    with 6 independent trials of 20 epochs of which the best 2 are re-run with a second tuning seed), a Poincare-ball head
+    (hyperbolic multinomial logistic regression, tuned curvature and clipping radius) is equivalent within +-1.0 pp in fine-class
+    test accuracy to an equally tuned Euclidean linear head, both when the trunk and head are trained with AdamW (C1) and
+    when Muon trains the head matrices (C2) (TOST, Holm over 2; H1 = both shown).
+  h0: At least one of C1 and C2 is not shown.
+  preregistered_on: '2026-12-28'
+  preregistered_commit: b4137ba8
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- hyperbolic head
+- Poincare ball
+- ResNet
+- CIFAR-100
+- replication
+- Muon
+pros:
+- Pre-registered thresholds, four independently tuned arms at the same length as the final runs, 8 seeds per arm, no divergence
+- 'Detects and reports its own weak point: the Euclidean AdamW arm is 6 pp below the Euclidean Muon arm, with the worst tuning
+  of the four arms, so the AdamW contrast is not read as a geometry effect'
+- Gives the cleaner Muon pair (C2) with its interval and reports the time cost of the Poincare head (62 and 74 s against 47
+  and 50 s)
+cons:
+- Only 6 random draws per arm with the best 2 confirmed on one more tuning seed; the Euclidean AdamW arm, selected on a validation
+  accuracy of 58.1 (others 63.7 to 64.9), was probably under-tuned, so C1 mostly measures that and contradicts E000057 (Euclidean
+  better by 0.82 pp with 12 draws)
+- One small ResNet of 0.6M parameters, 20 epochs, one dataset; the selected configurations differ between arms, so a difference
+  mixes the geometry with its tuned configuration
+- The 1.0 pp margin is wide for a 2-pp-level question and the C2 interval [-1.08, -0.37] crosses it, so C2 is inconclusive
+  rather than a demonstrated loss
+potential_benefits: 'A warning that a head comparison with few tuning draws can invert in sign: the Poincare head looks 5.6
+  pp better than a Euclidean head only because the Euclidean AdamW arm was under-tuned (it gains 6 pp with Muon), and with
+  Muon the two heads are within 0.7 pp, so hyperbolic geometry gives no clear gain in this setting'
+conclusion: 'H1 is not supported, and the result contradicts the direction of E000057: on CIFAR-100 with a small ResNet trunk
+  (20 epochs, 8 seeds per arm, each arm tuned with 6 independent trials of which the best 2 were re-run with a second tuning
+  seed) the Poincare-ball head trained with AdamW is not equivalent to the Euclidean head within +-1.0 pp but 5.56 pp BETTER
+  (C1: +5.56 pp [+5.19, +5.94]; 64.87 +- 0.40 against 59.31 +- 0.28), and with Muon on the head matrices the Poincare head
+  is 0.73 pp worse (C2: -0.73 pp [-1.08, -0.37]; 64.55 +- 0.26 against 65.27 +- 0.39), inside the margin by the point estimate
+  but not shown equivalent (Holm TOST p = 0.12). The C1 difference is not a clean geometry effect: the Euclidean AdamW arm
+  is 6 pp below the Euclidean Muon arm (59.31 against 65.27) and had the worst tuning (best mean validation 58.09 against
+  63.7 to 64.9 for the other arms, median trial 50.1, selected learning rate 0.0010), so the best of its 6 random draws was
+  probably far from its optimum, which E000057 with 12 draws and three tuning seeds did not show. Exploratory: Muon helps
+  the Euclidean head by +5.96 pp but not the Poincare head (-0.33 pp [-0.69, +0.04], equivalent within 1.0 pp); the three
+  better arms (euclid_muon, hyp, hyp_muon) are within 0.7 pp of each other; the Poincare head costs 24 to 48% more time per
+  run. Limits: 6 draws per arm, a short 20-epoch schedule, one small ResNet, one dataset, 8 seeds, configurations that differ
+  between arms.'
+abstract: 'A Poincare-ball classification head was 0.8 to 1.2 pp worse than a Euclidean head with a small convolutional trunk
+  (E000057). We repeated the comparison on CIFAR-100 with a small ResNet trunk (4 arms: Euclidean or Poincare head, AdamW
+  or Muon on the head matrices; 8 seeds per arm; 6 independent tuning trials per arm). With AdamW the Poincare head appeared
+  5.56 pp better [5.19, 5.94], but the Euclidean AdamW arm was 6 pp below its Muon counterpart and the worst tuned arm, so
+  we do not read this as a geometry effect. With Muon the Poincare head was 0.73 pp worse [-1.08, -0.37], not shown equivalent
+  within 1.0 pp (Holm p = 0.12). Scope is one small ResNet, one dataset and a short tuning budget.'
+concluded_on: '2026-12-28'
+findings:
+- id: F-225
+  kind: inconclusive
+  statement: On CIFAR-100 with a small ResNet trunk (20 epochs, 8 seeds, 6 independent tuning trials per arm), the Poincare
+    head is not equivalent to the Euclidean head within +-1.0 pp with AdamW (+5.56 pp [+5.19, +5.94], Poincare better, but
+    the Euclidean AdamW arm was 6 pp below the Euclidean Muon arm and the worst tuned arm) and not shown equivalent with Muon
+    (-0.73 pp [-1.08, -0.37], Holm TOST p = 0.12), so H1 is not supported; the result contradicts the direction of E000057
+    and the first contrast is probably a tuning artefact.
+- id: F-226
+  kind: exploratory
+  statement: Muon raises the Euclidean head by +5.96 pp [+5.60, +6.33] but not the Poincare head (-0.33 pp [-0.69, +0.04],
+    equivalent within 1.0 pp); the three arms euclid_muon, hyp and hyp_muon are within 0.7 pp of each other (65.27, 64.87,
+    64.55); the Poincare head takes 62 and 74 s per run against 47 and 50 s (exploratory, uncorrected).
+ers:
+  conclusion:
+    date: '2026-12-28'
+    N: 1.5
+    E: 1.5
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 2.0
+    justification:
+      N: 'The two 2026-12-28 searches (snippet-level) found that feature clipping makes hyperbolic classifiers on-par with
+        Euclidean ones (arXiv:2107.11472), an audit in which a Euclidean encoder matches hyperbolic accuracy (arXiv:2309.10013),
+        and a fully Poincare ResNet (arXiv:2303.14027); none repeats a tuned head comparison with and without Muon on a second
+        trunk, but the experiment repeats my own E000057 with a different trunk: 1.5.'
+      E: 'H1 is not confirmed: C1 shows a 5.56 pp difference that is probably a tuning artefact (the Euclidean AdamW arm is
+        6 pp below its Muon counterpart with the worst tuning), C2 is inconclusive at the 1.0 pp margin, there are only 6
+        draws per arm and one dataset and trunk, so 1.5.'
+      R: Pinned uv.lock, committed code, plan pushed before the first tuning run (commit b4137ba8); one-command script; CIFAR-100
+        downloads from the standard source; 01:01:32 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small ResNet; no application.'
+      A: 'No practical conclusion on hyperbolic heads: with Muon the two geometries are within 0.7 pp and the Poincare head
+        costs 24 to 48% more time per run, for one small ResNet on one dataset: 1.0.'
+      C: 'Hyperbolic heads and their fair comparison are a live topic (the searches returned 2026 papers on hyperbolic models),
+        though a narrow one: 2.0.'
+    search_queries:
+    - hyperbolic classification head ResNet CIFAR-100 Poincaré ball multinomial logistic regression compared with Euclidean
+      linear classifier same accuracy
+    - does hyperbolic geometry help image classification benchmark fair tuning Euclidean baseline feature clipping curvature
+  last_commit:
+    date: '2026-12-28'
+    N: 1.5
+    E: 1.5
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 2.0
+    justification:
+      N: 'The two 2026-12-28 searches (snippet-level) found that feature clipping makes hyperbolic classifiers on-par with
+        Euclidean ones (arXiv:2107.11472), an audit in which a Euclidean encoder matches hyperbolic accuracy (arXiv:2309.10013),
+        and a fully Poincare ResNet (arXiv:2303.14027); none repeats a tuned head comparison with and without Muon on a second
+        trunk, but the experiment repeats my own E000057 with a different trunk: 1.5.'
+      E: 'H1 is not confirmed: C1 shows a 5.56 pp difference that is probably a tuning artefact (the Euclidean AdamW arm is
+        6 pp below its Muon counterpart with the worst tuning), C2 is inconclusive at the 1.0 pp margin, there are only 6
+        draws per arm and one dataset and trunk, so 1.5.'
+      R: Pinned uv.lock, committed code, plan pushed before the first tuning run (commit b4137ba8); one-command script; CIFAR-100
+        downloads from the standard source; 01:01:32 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small ResNet; no application.'
+      A: 'No practical conclusion on hyperbolic heads: with Muon the two geometries are within 0.7 pp and the Poincare head
+        costs 24 to 48% more time per run, for one small ResNet on one dataset: 1.0.'
+      C: 'Hyperbolic heads and their fair comparison are a live topic (the searches returned 2026 papers on hyperbolic models),
+        though a narrow one: 2.0.'
+    search_queries:
+    - hyperbolic classification head ResNet CIFAR-100 Poincaré ball multinomial logistic regression compared with Euclidean
+      linear classifier same accuracy
+    - does hyperbolic geometry help image classification benchmark fair tuning Euclidean baseline feature clipping curvature

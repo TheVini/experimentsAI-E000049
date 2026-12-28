@@ -1,0 +1,24 @@
+# E000049 (exploratory tier, reduced protocol, logged in the approval log): the experiment of E000057 on a small ResNet trunk (stem + 4 basic blocks, about 0.6M parameters)
+# instead of the 4-convolution trunk. Equal tuning BUDGET per arm: 6 random-search trials with INDEPENDENT draws per arm (own random stream), each trained 20 epochs (E000057: 30; shortened to fit the exploratory tier), as long as
+# the final runs. Stage 1: all 6 trials with tuning seed 1000. Stage 2: the best 2 trials of the arm are re-run with tuning seed 1001 (own 45k/5k split); the winner has the best
+# mean validation accuracy over the two seeds. Hyperparameters per arm: euclid and hyp: 5; euclid_muon and hyp_muon: 6 (the extra one, lr_muon, is the learning rate of Muon on the head matrices).
+sampler_seed: 20261249
+n_trials: 6
+epochs_tune: 20
+epochs_final: 20         # full 50k train, evaluated on the 10k test set at the last epoch
+tune_seeds: [1000, 1001]
+confirm_top: 2
+batch_size: 256
+lr:             {low: 3.0e-4, high: 1.0e-2}      # AdamW (everything for the AdamW arms; trunk, BatchNorm and biases for the Muon arms)
+weight_decay:   {low: 1.0e-5, high: 1.0e-1}      # AdamW and Muon (decoupled)
+head_init_mult: {low: 0.1,    high: 3.0}         # classifier weight std = mult / sqrt(dim)
+clip_r:         {low: 0.5,    high: 4.0}         # feature-norm clipping radius R (every arm)
+curvature:      {low: 0.1,    high: 2.0}         # hyperbolic arms
+tau:            {low: 0.3,    high: 3.0}         # Euclidean arms: logit temperature
+lr_muon:        {low: 2.0e-3, high: 1.0e-1}      # Muon arms only: learning rate of Muon on the 2-D head matrices
+final_seeds: [0, 1, 2, 3, 4, 5, 6, 7]
+arms:
+  euclid:      "small ResNet trunk -> Linear(128,64)+BN -> clip R -> Linear(64,100) x tau; AdamW on all parameters (baseline)"
+  hyp:         "... -> expmap0 (curvature c) -> Poincare MLR; AdamW on all parameters"
+  euclid_muon: "as euclid; Muon on the embedding weight and the classifier weight (2-D matrices), AdamW on the rest"
+  hyp_muon:    "as hyp; Muon on the embedding weight and the tangent matrices z and a of the Poincare MLR, AdamW on the rest"

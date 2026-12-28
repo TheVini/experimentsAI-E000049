@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this experiment, please cite it as below."
+title: "E000049: Is the accuracy loss of a Poincare-ball head against a Euclidean head, found with a 4-convolution trunk in E000057, specific to that trunk? A replication on CIFAR-100 with a small ResNet trunk"
+type: dataset
+authors:
+  - family-names: "Gomes de Barros"
+    given-names: "Vinicius"
+    orcid: "https://orcid.org/0009-0008-5124-9603"
+version: "1.0.0"
+date-released: "2026-12-28"
+license: CC-BY-4.0
+repository-code: "https://github.com/TheVini/experimentsAI-E000049"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/spaces/Vigomba/experimentsAI"
+    description: "Hugging Face Space listing all published experiments"
+abstract: "A Poincare-ball classification head was 0.8 to 1.2 pp worse than a Euclidean head with a small convolutional trunk (E000057). We repeated the comparison on CIFAR-100 with a small ResNet trunk (4 arms: Euclidean or Poincare head, AdamW or Muon on the head matrices; 8 seeds per arm; 6 independent tuning trials per arm). With AdamW the Poincare head appeared 5.56 pp better [5.19, 5.94], but the Euclidean AdamW arm was 6 pp below its Muon counterpart and the worst tuned arm, so we do not read this as a geometry effect. With Muon the Poincare head was 0.73 pp worse [-1.08, -0.37], not shown equivalent within 1.0 pp (Holm p = 0.12). Scope is one small ResNet, one dataset and a short tuning budget."
+keywords:
+  - "hyperbolic head"
+  - "Poincare ball"
+  - "ResNet"
+  - "CIFAR-100"
+  - "replication"
+  - "Muon"
